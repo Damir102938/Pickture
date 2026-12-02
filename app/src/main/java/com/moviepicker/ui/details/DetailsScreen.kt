@@ -15,6 +15,7 @@ import com.moviepicker.ui.design.SectionHeader
 import com.moviepicker.ui.design.Stamp
 import com.moviepicker.ui.design.StampButton
 import com.moviepicker.ui.design.TicketField
+import com.moviepicker.ui.design.TicketOutlineButton
 import com.moviepicker.ui.design.TicketShape
 import com.moviepicker.ui.design.VerticalPerforation
 import androidx.compose.foundation.background
@@ -93,6 +94,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import coil.compose.AsyncImage
 import com.moviepicker.AppContainer
+import com.moviepicker.domain.Episode
 import com.moviepicker.domain.Images
 import com.moviepicker.domain.MediaType
 import com.moviepicker.domain.Reaction
@@ -124,6 +126,11 @@ class DetailsViewModel(private val container: AppContainer, private val key: Tit
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserMark())
     val profile = container.tasteProfile
     val marks = container.marks
+    private val seasonEpisodes = mutableMapOf<Int, List<Episode>>()
+
+    suspend fun episodesForSeason(season: Int): List<Episode> = seasonEpisodes.getOrPut(season) {
+        container.repository.seasonEpisodes(key.id, season)
+    }
 
     init {
         load()
@@ -186,6 +193,7 @@ fun DetailsScreen(
                 onRate = vm::rate,
                 onOpen = onOpen,
                 onTrailer = onTrailer,
+                loadEpisodes = vm::episodesForSeason,
             )
         }
         BackButton(onBack, Modifier.statusBarsPadding().padding(10.dp), onImage = true)
@@ -205,8 +213,10 @@ private fun DetailsContent(
     onRate: (Int) -> Unit,
     onOpen: (Title) -> Unit,
     onTrailer: (videoKey: String) -> Unit,
+    loadEpisodes: suspend (Int) -> List<Episode>,
 ) {
     val t = details.title
+    var scheduleOpen by rememberSaveable(t.id) { mutableStateOf(false) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
@@ -310,6 +320,14 @@ private fun DetailsContent(
                 }
                 Spacer(Modifier.height(16.dp))
                 ReleaseInfo(details)
+                if (t.type == MediaType.TV) {
+                    TicketOutlineButton(
+                        "Расписание серий",
+                        onClick = { scheduleOpen = true },
+                        modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
+                        icon = Icons.Filled.Event,
+                    )
+                }
                 details.tagline?.let { raw ->
                     val tagline = raw.trim().trim('«', '»', '"', '“', '”', '„').trim()
                     if (tagline.isNotEmpty()) {
@@ -394,6 +412,9 @@ private fun DetailsContent(
         item {
             Spacer(Modifier.navigationBarsPadding())
         }
+    }
+    if (scheduleOpen && t.type == MediaType.TV) {
+        EpisodeScheduleSheet(details, loadEpisodes, onDismiss = { scheduleOpen = false })
     }
 }
 

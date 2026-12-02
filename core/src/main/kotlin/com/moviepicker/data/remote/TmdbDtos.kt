@@ -106,6 +106,12 @@ data class EpisodeDto(
 )
 
 @Serializable
+data class SeasonSummaryDto(@SerialName("season_number") val number: Int? = null)
+
+@Serializable
+data class SeasonDto(val episodes: List<EpisodeDto>? = null)
+
+@Serializable
 data class CreatorDto(val id: Int, val name: String = "")
 
 @Serializable
@@ -129,6 +135,7 @@ data class DetailsDto(
     @SerialName("episode_run_time") val episodeRunTime: List<Int> = emptyList(),
     @SerialName("number_of_seasons") val numberOfSeasons: Int? = null,
     @SerialName("number_of_episodes") val numberOfEpisodes: Int? = null,
+    val seasons: List<SeasonSummaryDto>? = null,
     val status: String? = null,
     @SerialName("last_episode_to_air") val lastEpisodeToAir: EpisodeDto? = null,
     @SerialName("next_episode_to_air") val nextEpisodeToAir: EpisodeDto? = null,

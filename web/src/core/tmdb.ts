@@ -32,7 +32,7 @@ function applyKey(key: string, url: URL, headers: Record<string, string>) {
 export class TmdbApi {
   constructor(private keyProvider: () => string) {}
 
-  async get<T>(path: string, params: Params = {}): Promise<T> {
+  async get<T>(path: string, params: Params = {}, signal?: AbortSignal): Promise<T> {
     const url = new URL(path, TMDB_API_URL)
     for (const [k, v] of Object.entries(params)) {
       if (v !== null && v !== undefined) url.searchParams.set(k, String(v))
@@ -42,7 +42,7 @@ export class TmdbApi {
     applyKey(this.keyProvider().trim(), url, headers)
     let response: Response
     try {
-      response = await fetch(url.toString(), { headers })
+      response = await fetch(url.toString(), { headers, signal })
     } catch {
       throw new NetworkError()
     }
@@ -64,6 +64,10 @@ export class TmdbApi {
       include_video_language: 'ru,en,null',
       language,
     })
+  }
+
+  season(id: number, season: number, signal?: AbortSignal) {
+    return this.get<SeasonDto>(`tv/${id}/season/${season}`, {}, signal)
   }
 
   recommendations(type: string, id: number, page = 1) {
@@ -170,6 +174,10 @@ export interface EpisodeDto {
   name?: string | null
 }
 
+interface SeasonDto {
+  episodes?: EpisodeDto[] | null
+}
+
 export interface DetailsDto {
   id: number
   title?: string | null
@@ -190,6 +198,7 @@ export interface DetailsDto {
   episode_run_time?: number[]
   number_of_seasons?: number | null
   number_of_episodes?: number | null
+  seasons?: { season_number?: number | null }[] | null
   status?: string | null
   last_episode_to_air?: EpisodeDto | null
   next_episode_to_air?: EpisodeDto | null

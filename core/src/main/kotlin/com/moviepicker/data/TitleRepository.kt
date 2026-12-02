@@ -135,6 +135,9 @@ class TitleRepository(
         return dto.toDetails(key.type, overviewFallback)
     }
 
+    suspend fun seasonEpisodes(seriesId: Int, season: Int): List<Episode> =
+        api.season(seriesId, season).episodes.orEmpty().map { it.toEpisode() }.sortedBy { it.number }
+
     suspend fun videos(key: TitleKey): List<Video> =
         api.videos(key.type.path, key.id).results.toTrailers()
 
@@ -370,6 +373,7 @@ private fun DetailsDto.toDetails(type: MediaType, overviewFallback: String?): Ti
         keywordIds = keywords?.all.orEmpty().take(20).map { it.id },
         castIds = cast.take(5).map { it.id },
         directorIds = if (type == MediaType.MOVIE) directorsCrew.map { it.id } else createdBy.map { it.id },
+        seasonNumbers = seasons.orEmpty().mapNotNull { it.number }.distinct().sorted(),
     )
 }
 

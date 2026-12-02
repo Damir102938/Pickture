@@ -140,7 +140,13 @@ data class TitleDetails(
     val keywordIds: List<Int>,
     val castIds: List<Int>,
     val directorIds: List<Int>,
-)
+    val seasonNumbers: List<Int> = emptyList(),
+) {
+    val defaultScheduleSeason: Int?
+        get() = nextEpisode?.season?.takeIf { it in seasonNumbers }
+            ?: lastEpisode?.season?.takeIf { it in seasonNumbers }
+            ?: seasonNumbers.lastOrNull()
+}
 
 object Images {
     const val DEFAULT_BASE_URL = "https://image.tmdb.org/t/p/"

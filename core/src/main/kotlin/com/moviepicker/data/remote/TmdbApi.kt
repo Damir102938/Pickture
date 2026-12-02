@@ -41,6 +41,12 @@ interface TmdbApi {
         @Query("language") language: String? = null,
     ): DetailsDto
 
+    @GET("tv/{id}/season/{season}")
+    suspend fun season(
+        @Path("id") id: Int,
+        @Path("season") season: Int,
+    ): SeasonDto
+
     @GET("{type}/{id}/recommendations")
     suspend fun recommendations(
         @Path("type") type: String,

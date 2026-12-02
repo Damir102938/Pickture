@@ -33,6 +33,7 @@ import {
 import { Icon } from '../ui/icons'
 import { useDesktop } from '../ui/layout'
 import { back, push } from '../ui/nav'
+import { EpisodeSchedule } from './EpisodeSchedule'
 
 type Load = { state: 'loading' } | { state: 'error'; message: string } | { state: 'ok'; data: TitleDetails }
 
@@ -164,6 +165,7 @@ function DetailsContent(props: { details: TitleDetails; mark: UserMark; match: n
           </div>
         )}
         <ReleaseInfo details={details} />
+        {t.type === 'tv' && <EpisodeSchedule key={t.id} details={details} />}
         {tagline && (
           <div class="tagline t-body" style={{ marginTop: '16px' }}>
             «{tagline}»

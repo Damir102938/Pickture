@@ -143,6 +143,10 @@ export class TitleRepository {
     return toTrailers((await this.api.videos(type, id)).results ?? [])
   }
 
+  async seasonEpisodes(id: number, season: number, signal?: AbortSignal): Promise<Episode[]> {
+    const { episodes } = await this.api.season(id, season, signal)
+    return (episodes ?? []).map(toEpisode).filter((episode) => episode !== null).sort((a, b) => a.number - b.number)
+  }
 }
 
 // ---------- Маппинг DTO → домен ----------
@@ -239,6 +243,7 @@ function toDetails(dto: DetailsDto, type: MediaType, overviewFallback: string | 
     digitalDate: earliest(4),
     lastEpisode: toEpisode(dto.last_episode_to_air),
     nextEpisode: toEpisode(dto.next_episode_to_air),
+    seasonNumbers: [...new Set((dto.seasons ?? []).map((s) => s.season_number).filter((n) => n != null))].sort((a, b) => a - b),
     similar: mapTitles(dto.recommendations?.results, type),
     keywordIds: keywords.slice(0, 20).map((k) => k.id),
     castIds: cast.slice(0, 5).map((c) => c.id),

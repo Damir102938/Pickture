@@ -157,10 +157,17 @@ export interface TitleDetails {
   digitalDate: string | null
   lastEpisode: Episode | null
   nextEpisode: Episode | null
+  seasonNumbers: number[]
   similar: Title[]
   keywordIds: number[]
   castIds: number[]
   directorIds: number[]
+}
+
+export function defaultScheduleSeason(details: TitleDetails): number | undefined {
+  return [details.nextEpisode?.season, details.lastEpisode?.season].find(
+    (season) => season !== undefined && details.seasonNumbers.includes(season),
+  ) ?? details.seasonNumbers[details.seasonNumbers.length - 1]
 }
 
 export const Images = {
